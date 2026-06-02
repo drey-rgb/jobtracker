@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobTracker — Connexion</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  body { background: var(--surface); }
+  .auth-wrap { min-height: 100vh; display: grid; grid-template-columns: 1.05fr 1fr; }
+
+  /* Left brand panel */
+  .auth-brand {
+    position: relative; overflow: hidden; color: #fff;
+    background: var(--gradient-brand);
+    padding: 48px 56px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .auth-brand::before { content:""; position:absolute; top:-160px; right:-120px; width:480px; height:480px; border-radius:50%; background: radial-gradient(circle, rgba(255,255,255,0.22), transparent 65%); }
+  .auth-brand::after { content:""; position:absolute; bottom:-180px; left:-100px; width:420px; height:420px; border-radius:50%; background: radial-gradient(circle, rgba(255,255,255,0.14), transparent 65%); }
+  .auth-brand .jt-logo { color: #fff; position: relative; }
+  .auth-brand .jt-logo .mark { background: rgba(255,255,255,0.16); box-shadow: none; }
+  .auth-brand .accroche { position: relative; }
+  .auth-brand .accroche h2 { color: #fff; font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; letter-spacing: -0.03em; max-width: 440px; }
+  .auth-brand .accroche p { color: rgba(255,255,255,0.85); font-size: 17px; margin-top: 16px; max-width: 400px; }
+  .auth-brand .feat { position: relative; display: flex; flex-direction: column; gap: 14px; }
+  .auth-brand .feat .f { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+  .auth-brand .feat .f .c { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.18); display: grid; place-items: center; flex-shrink: 0; }
+  .auth-brand .feat .f .c svg { width: 14px; height: 14px; }
+
+  /* Right form panel */
+  .auth-form { display: flex; align-items: center; justify-content: center; padding: 48px 32px; }
+  .auth-card { width: 100%; max-width: 420px; }
+  .auth-card .top { text-align: center; margin-bottom: 28px; }
+  .auth-card .top h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+  .auth-card .top p { color: var(--text-muted); margin-top: 8px; font-size: 15px; }
+
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 7px; }
+  .field input {
+    width: 100%; height: 46px; padding: 0 14px; font-family: inherit; font-size: 15px;
+    border: 1px solid var(--border); border-radius: var(--r-sm); background: #fff; color: var(--text);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.14); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .auth-card .btn { width: 100%; margin-top: 6px; height: 48px; }
+  .auth-meta { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; margin: -4px 0 16px; }
+  .auth-meta a { color: var(--primary-hover); font-weight: 500; }
+  .auth-meta label { display: flex; align-items: center; gap: 7px; color: var(--text-muted); }
+  .switch-line { text-align: center; margin-top: 22px; font-size: 14.5px; color: var(--text-muted); }
+  .switch-line a { color: var(--primary-hover); font-weight: 600; }
+  .divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; color: var(--text-faint); font-size: 13px; }
+  .divider::before, .divider::after { content:""; height:1px; background: var(--border); flex:1; }
+  .sso { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sso .btn { margin: 0; gap: 9px; }
+  .hide { display: none; }
+  .backlink { position: absolute; top: 24px; left: 28px; display:inline-flex; align-items:center; gap:7px; color: rgba(255,255,255,0.9); font-size: 14px; font-weight: 500; z-index: 2; }
+
+  @media (max-width: 860px){
+    .auth-wrap { grid-template-columns: 1fr; }
+    .auth-brand { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <!-- Brand side -->
+  <div class="auth-brand">
+    <a href="index.html" class="backlink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Retour au site</a>
+    <a href="index.html" class="jt-logo" style="margin-top:24px"><span class="mark"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="13" width="4.5" height="8" rx="1.6" fill="white"/><rect x="9.75" y="8" width="4.5" height="13" rx="1.6" fill="white"/><rect x="16.5" y="3" width="4.5" height="18" rx="1.6" fill="white" opacity="0.92"/></svg></span><span class="jt-name">Job<b>Tracker</b></span></a>
+    <div class="accroche">
+      <h2>Gère ta recherche d'emploi comme un pro.</h2>
+      <p>Centralise tes candidatures, prépare tes entretiens et ne rate plus jamais une relance.</p>
+    </div>
+    <div class="feat">
+      <div class="f"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Gratuit à vie pour les étudiants</div>
+      <div class="f"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Pipeline, calendrier et notes inclus</div>
+      <div class="f"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Tes données privées et sécurisées</div>
+    </div>
+  </div>
+
+  <!-- Form side -->
+  <div class="auth-form">
+    <div class="auth-card">
+
+      <!-- LOGIN -->
+      <div id="login">
+        <div class="top"><h1>Bon retour 👋</h1><p>Connecte-toi pour retrouver ton pipeline.</p></div>
+        <form onsubmit="event.preventDefault(); window.location.href='app/JobTracker.html';">
+          <div class="field"><label>Email</label><input type="email" placeholder="emma.martin@email.com" required></div>
+          <div class="field"><label>Mot de passe</label><input type="password" placeholder="••••••••" required></div>
+          <div class="auth-meta">
+            <label><input type="checkbox"> Se souvenir de moi</label>
+            <a href="#">Mot de passe oublié ?</a>
+          </div>
+          <button class="btn btn-primary" type="submit">Se connecter</button>
+        </form>
+        <div class="divider">ou</div>
+        <div class="sso">
+          <button class="btn btn-ghost" onclick="window.location.href='app/JobTracker.html'"><svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.5 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.9a5 5 0 01-2.2 3.3v2.7h3.6c2.1-1.9 3.2-4.7 3.2-7.8z"/><path fill="#34A853" d="M12 23c2.9 0 5.4-1 7.2-2.6l-3.6-2.7c-1 .7-2.2 1-3.6 1-2.8 0-5.1-1.9-6-4.4H2.3v2.8A11 11 0 0012 23z"/><path fill="#FBBC05" d="M6 14.3a6.6 6.6 0 010-4.2V7.3H2.3a11 11 0 000 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3 .5 4.1 1.6l3.1-3.1A11 11 0 002.3 7.3L6 10.1c.9-2.6 3.2-4.7 6-4.7z"/></svg>Google</button>
+          <button class="btn btn-ghost" onclick="window.location.href='app/JobTracker.html'"><svg width="17" height="17" viewBox="0 0 24 24" fill="#0A66C2"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 110-4.12 2.06 2.06 0 010 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.8 0 0 .78 0 1.74v20.52C0 23.22.8 24 1.77 24h20.45c.98 0 1.78-.78 1.78-1.74V1.74C24 .78 23.2 0 22.22 0z"/></svg>LinkedIn</button>
+        </div>
+        <p class="switch-line">Pas encore de compte ? <a href="#" onclick="event.preventDefault(); showForm('signup')">S'inscrire</a></p>
+      </div>
+
+      <!-- SIGNUP -->
+      <div id="signup" class="hide">
+        <div class="top"><h1>Crée ton compte</h1><p>Gratuit, sans carte bancaire. C'est parti !</p></div>
+        <form onsubmit="event.preventDefault(); window.location.href='app/JobTracker.html';">
+          <div class="field"><label>Prénom</label><input type="text" placeholder="Emma" required></div>
+          <div class="field"><label>Email</label><input type="email" placeholder="emma.martin@email.com" required></div>
+          <div class="row2">
+            <div class="field"><label>Mot de passe</label><input type="password" placeholder="••••••••" required></div>
+            <div class="field"><label>Confirmation</label><input type="password" placeholder="••••••••" required></div>
+          </div>
+          <button class="btn btn-primary" type="submit">Créer mon compte gratuitement</button>
+        </form>
+        <p class="switch-line">Déjà inscrit ? <a href="#" onclick="event.preventDefault(); showForm('login')">Se connecter</a></p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function showForm(which){
+    document.getElementById('login').classList.toggle('hide', which!=='login');
+    document.getElementById('signup').classList.toggle('hide', which!=='signup');
+  }
+  if (location.hash === '#inscription') showForm('signup');
+</script>
+</body>
+</html>

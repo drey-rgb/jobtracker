@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobTracker — Organisez votre recherche d'alternance comme un pro</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  /* Home-specific mockups */
+  .dash-mini { padding: 16px; background: var(--surface); }
+  .dash-mini .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .dash-mini .kpi { background: #fff; border: 1px solid var(--border); border-radius: var(--r-md); padding: 13px 14px; }
+  .dash-mini .kpi .k-top { display: flex; align-items: center; justify-content: space-between; }
+  .dash-mini .kpi .k-ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; }
+  .dash-mini .kpi .k-ic svg { width: 15px; height: 15px; }
+  .dash-mini .kpi .k-num { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; margin-top: 8px; }
+  .dash-mini .kpi .k-lbl { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+  .dash-mini .kpi .k-trend { font-size: 11px; font-weight: 600; }
+  .dash-mini .panel { background: #fff; border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px; margin-top: 10px; }
+  .dash-mini .panel .p-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .dash-mini .panel .p-head b { font-size: 13px; }
+  .dash-mini .panel .p-head span { font-size: 11px; color: var(--text-faint); }
+  .chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 90px; }
+  .chart-bars .bar { flex: 1; border-radius: 5px 5px 0 0; background: var(--primary-soft); position: relative; }
+  .chart-bars .bar .fill { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 5px 5px 0 0; background: var(--gradient-brand); }
+
+  /* mini kanban for feature row */
+  .kanban-mini { display: flex; gap: 10px; padding: 16px; background: var(--surface); overflow: hidden; }
+  .kanban-mini .col { flex: 1; min-width: 0; }
+  .kanban-mini .col-head { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; margin-bottom: 9px; color: var(--text-muted); }
+  .kanban-mini .col-head .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .kanban-mini .kcard { background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 10px; margin-bottom: 8px; box-shadow: var(--sh-xs); }
+  .kanban-mini .kcard b { font-size: 12px; display: block; }
+  .kanban-mini .kcard span { font-size: 10.5px; color: var(--text-muted); }
+  .kanban-mini .kcard .logo-chip { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; margin-bottom: 7px; }
+
+  /* mini list table */
+  .table-mini { padding: 16px; background: var(--surface); }
+  .table-mini table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--border); }
+  .table-mini th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-faint); padding: 10px 12px; border-bottom: 1px solid var(--border); font-weight: 600; }
+  .table-mini td { font-size: 12px; padding: 11px 12px; border-bottom: 1px solid var(--surface-2); }
+  .table-mini tr:last-child td { border-bottom: none; }
+  .table-mini .st { font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+
+  /* mini AI letter */
+  .ai-mini { padding: 16px; background: var(--surface); display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 12px; }
+  .ai-mini .form, .ai-mini .doc { background: #fff; border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px; }
+  .ai-mini .field { margin-bottom: 10px; }
+  .ai-mini .field label { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
+  .ai-mini .field .inp { height: 26px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); margin-top: 4px; }
+  .ai-mini .doc .line { height: 7px; border-radius: 4px; background: var(--surface-2); margin-bottom: 7px; }
+  .ai-mini .doc .line.s { width: 70%; }
+  .ai-mini .doc .line.m { width: 90%; }
+  .ai-mini .gen-btn { background: var(--gradient-brand); color: #fff; font-size: 11px; font-weight: 600; padding: 7px; border-radius: 7px; text-align: center; margin-top: 6px; }
+
+  .secdef { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+  @media (max-width: 760px){ .secdef { grid-template-columns:1fr; } .ai-mini{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="site-nav">
+  <div class="container row">
+    <a href="index.html" class="jt-logo">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="13" width="4.5" height="8" rx="1.6" fill="white"/><rect x="9.75" y="8" width="4.5" height="13" rx="1.6" fill="white"/><rect x="16.5" y="3" width="4.5" height="18" rx="1.6" fill="white" opacity="0.92"/></svg></span>
+      <span class="jt-name">Job<b>Tracker</b></span>
+    </a>
+    <nav class="links">
+      <a href="index.html" class="active">Fonctionnalités</a>
+      <a href="Tarifs.html">Tarifs</a>
+      <a href="Blog.html">Blog</a>
+      <a href="Guide.html">Guide</a>
+      <a href="Contact.html">Contact</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="actions">
+      <a href="Connexion.html" class="btn btn-subtle">Connexion</a>
+      <a href="Connexion.html#inscription" class="btn btn-primary">Créer mon compte</a>
+    </div>
+    <button class="nav-toggle" aria-label="Menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="reveal in">
+      <span class="pill pill-brand"><span class="pill-dot"></span> Le CRM de votre recherche d'emploi</span>
+      <h1>Organisez votre recherche d'alternance <span class="grad">comme un pro</span></h1>
+      <p class="sub">Centralisez vos candidatures, suivez vos entretiens et utilisez l'IA pour préparer vos démarches — sans jongler entre Excel, Notion et trente onglets.</p>
+      <div class="cta-row">
+        <a href="Connexion.html#inscription" class="btn btn-primary btn-lg">Créer mon compte gratuitement</a>
+        <a href="#demo" class="btn btn-ghost btn-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Voir la démonstration
+        </a>
+      </div>
+      <div class="trust">
+        <span>Conçu pour les candidats en IT, data, IA, product, digital &amp; no-code</span>
+      </div>
+    </div>
+
+    <!-- Dashboard mockup -->
+    <div class="reveal in" style="transition-delay:.1s">
+      <div class="mockup">
+        <div class="bar"><i></i><i></i><i></i><span class="addr">app.jobtracker.fr/dashboard</span></div>
+        <div class="dash-mini">
+          <div class="kpis">
+            <div class="kpi">
+              <div class="k-top"><div class="k-ic" style="background:var(--primary-soft);color:var(--primary-hover)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z" rx="2"/><path d="M4 9h16"/></svg></div><span class="k-trend" style="color:var(--success)">+12%</span></div>
+              <div class="k-num">24</div><div class="k-lbl">Candidatures</div>
+            </div>
+            <div class="kpi">
+              <div class="k-top"><div class="k-ic" style="background:var(--accent-soft);color:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg></div><span class="k-trend" style="color:var(--success)">+3</span></div>
+              <div class="k-num">6</div><div class="k-lbl">Entretiens obtenus</div>
+            </div>
+            <div class="kpi">
+              <div class="k-top"><div class="k-ic" style="background:var(--danger-soft);color:var(--danger)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></div></div>
+              <div class="k-num">5</div><div class="k-lbl">Refus reçus</div>
+            </div>
+            <div class="kpi">
+              <div class="k-top"><div class="k-ic" style="background:var(--success-soft);color:var(--success)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div></div>
+              <div class="k-num">2</div><div class="k-lbl">Offres acceptées</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><b>Évolution des candidatures</b><span>30 derniers jours</span></div>
+            <div class="chart-bars">
+              <div class="bar"><div class="fill" style="height:40%"></div></div>
+              <div class="bar"><div class="fill" style="height:62%"></div></div>
+              <div class="bar"><div class="fill" style="height:48%"></div></div>
+              <div class="bar"><div class="fill" style="height:78%"></div></div>
+              <div class="bar"><div class="fill" style="height:55%"></div></div>
+              <div class="bar"><div class="fill" style="height:90%"></div></div>
+              <div class="bar"><div class="fill" style="height:70%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS STRIP ============ -->
+<section class="section-sm bg-surface">
+  <div class="container">
+    <div class="stats-strip">
+      <div class="stat reveal"><div class="num"><span class="grad">3×</span></div><div class="lbl">moins de candidatures oubliées</div></div>
+      <div class="stat reveal"><div class="num"><span class="grad">9</span></div><div class="lbl">statuts de suivi du pipeline</div></div>
+      <div class="stat reveal"><div class="num"><span class="grad">1</span></div><div class="lbl">outil au lieu de cinq</div></div>
+      <div class="stat reveal"><div class="num"><span class="grad">100%</span></div><div class="lbl">gratuit pour les étudiants</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ POURQUOI ============ -->
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Pourquoi JobTracker ?</span>
+      <h2>Tout votre suivi au même endroit</h2>
+      <p>Gérez vos candidatures comme un commercial gère son pipeline de prospects. Méthodique, visuel, sans rien laisser passer.</p>
+    </div>
+    <div class="cards-grid">
+      <div class="feature-card reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+        <h3>Centralisez vos candidatures</h3>
+        <p>LinkedIn, Welcome to the Jungle, Hellowork, Indeed… toutes vos offres réunies dans un pipeline unique et clair.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+        <h3>Préparez vos entretiens</h3>
+        <p>Questions probables, méthode STAR, fiche entreprise : arrivez préparé à chaque RH, technique et entretien final.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.5 2.3 7.1L12 16.6 5.7 21l2.3-7.1-6-4.5h7.6z"/></svg></div>
+        <h3>Gagnez du temps avec l'IA</h3>
+        <p>Lettres de motivation personnalisées, analyse de CV, relances suggérées : l'IA accélère vos démarches.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 3 5-6"/></svg></div>
+        <h3>Suivez votre progression</h3>
+        <p>KPI, graphiques et timeline visuelle : visualisez d'un coup d'œil où en est chacune de vos candidatures.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+        <h3>Trouvez plus vite votre alternance</h3>
+        <p>Plus d'organisation, moins d'oublis de relance, des candidatures mieux ciblées : décrochez plus rapidement.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Vos données en sécurité</h3>
+        <p>Vos candidatures et votre CV restent privés. Chiffrement et hébergement en Europe, conformité RGPD.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURE ROWS (screenshots) ============ -->
+<section class="section bg-surface">
+  <div class="container">
+
+    <div class="feature-row reveal">
+      <div class="ftext">
+        <span class="eyebrow">Pipeline Kanban</span>
+        <h3>Votre recherche, vue comme un pipeline</h3>
+        <p>Faites glisser chaque candidature de « Offre repérée » à « Acceptée » à travers 9 statuts clairs. Un coup d'œil suffit pour savoir où agir.</p>
+        <ul class="checks">
+          <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>9 colonnes : de l'offre repérée à l'entretien final</li>
+          <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Glisser-déposer fluide entre les statuts</li>
+          <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Indicateur de couleur par étape</li>
+        </ul>
+      </div>
+      <div class="mockup">
+        <div class="bar"><i></i><i></i><i></i><span class="addr">app.jobtracker.fr/pipeline</span></div>
+        <div class="kanban-mini">
+          <div class="col">
+            <div class="col-head"><span class="dot" style="background:var(--text-faint)"></span>À postuler</div>
+            <div class="kcard"><div class="logo-chip" style="background:#6366F1">A</div><b>Alan</b><span>Data Analyst · Paris</span></div>
+            <div class="kcard"><div class="logo-chip" style="background:#A855F7">P</div><b>Pennylane</b><span>Data · Remote</span></div>
+          </div>
+          <div class="col">
+            <div class="col-head"><span class="dot" style="background:var(--info)"></span>Envoyée</div>
+            <div class="kcard"><div class="logo-chip" style="background:#0EA5E9">D</div><b>Datadog</b><span>ML Eng · Paris</span></div>
+          </div>
+          <div class="col">
+            <div class="col-head"><span class="dot" style="background:var(--warning)"></span>Entretien RH</div>
+            <div class="kcard"><div class="logo-chip" style="background:#F59E0B">A</div><b>Aircall</b><span>Product · Paris</span></div>
+            <div class="kcard"><div class="logo-chip" style="background:#10B981">C</div><b>Contentsq.</b><span>Data · Paris</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-row reverse reveal">
+      <div class="ftext">
+        <span class="eyebrow">Vue liste &amp; filtres</span>
+        <h3>Toutes vos candidatures, scannables d'un coup</h3>
+        <p>Un tableau dense et lisible : entreprise, poste, localisation, salaire, date et statut. Recherchez et filtrez instantanément.</p>
+        <ul class="checks">
+          <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Recherche &amp; filtres par statut, entreprise, lieu</li>
+          <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Modifier ou supprimer en un clic</li>
+          <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Tri par date, salaire ou statut</li>
+        </ul>
+      </div>
+      <div class="mockup">
+        <div class="bar"><i></i><i></i><i></i><span class="addr">app.jobtracker.fr/candidatures</span></div>
+        <div class="table-mini">
+          <table>
+            <thead><tr><th>Entreprise</th><th>Poste</th><th>Lieu</th><th>Statut</th></tr></thead>
+            <tbody>
+              <tr><td><b>Aircall</b></td><td>Product Analyst</td><td>Paris</td><td><span class="st" style="background:var(--warning-soft);color:#B45309">Entretien RH</span></td></tr>
+              <tr><td><b>Datadog</b></td><td>ML Engineer</td><td>Paris</td><td><span class="st" style="background:var(--info-soft);color:#0369A1">Envoyée</span></td></tr>
+              <tr><td><b>Alan</b></td><td>Data Analyst</td><td>Paris</td><td><span class="st" style="background:var(--surface-2);color:var(--text-muted)">À postuler</span></td></tr>
+              <tr><td><b>Pennylane</b></td><td>Data Engineer</td><td>Remote</td><td><span class="st" style="background:var(--success-soft);color:#047857">Acceptée</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-row reveal" style="margin-bottom:0">
+      <div class="ftext">
+        <span class="eyebrow">Assistant IA</span>
+        <h3>Une IA qui rédige avec vous</h3>
+        <p>Générez une lettre de motivation pré-remplie avec les infos de l'offre, ajustez le ton, puis copiez ou téléchargez. Un point de départ solide en quelques secondes.</p>
+        <ul class="checks">
+          <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Lettres de motivation personnalisées</li>
+          <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Préparation aux entretiens guidée</li>
+          <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Analyse de CV orientée IT / data / no-code</li>
+        </ul>
+      </div>
+      <div class="mockup">
+        <div class="bar"><i></i><i></i><i></i><span class="addr">app.jobtracker.fr/ia/lettre</span></div>
+        <div class="ai-mini">
+          <div class="form">
+            <div class="field"><label>Entreprise</label><div class="inp"></div></div>
+            <div class="field"><label>Poste</label><div class="inp"></div></div>
+            <div class="field"><label>Ton souhaité</label><div class="inp"></div></div>
+            <div class="gen-btn">✨ Générer la lettre</div>
+          </div>
+          <div class="doc">
+            <div class="line m"></div><div class="line"></div><div class="line s"></div>
+            <div class="line m"></div><div class="line"></div><div class="line"></div>
+            <div class="line s"></div><div class="line m"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ DEMO VIDEO ============ -->
+<section class="section" id="demo">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Démonstration</span>
+      <h2>JobTracker en 2 minutes</h2>
+      <p>Découvrez comment Emma centralise sa recherche d'alternance, prépare ses entretiens et ne rate plus aucune relance.</p>
+    </div>
+    <div class="reveal" style="max-width:920px;margin:0 auto">
+      <div class="video-frame">
+        <div class="poster"></div>
+        <div class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+        <div class="vlabel"><span class="live"></span> Démo produit — 1:48</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section bg-surface">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Questions fréquentes</span>
+      <h2>Tout ce qu'il faut savoir</h2>
+    </div>
+    <div class="faq reveal">
+      <div class="faq-item open">
+        <button class="faq-q">Est-ce que JobTracker est gratuit ?
+          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="faq-a"><div class="inner">Oui. La version de base est entièrement gratuite et le restera pour les étudiants : suivi des candidatures, Kanban, tableau de bord, calendrier des entretiens et gestion des notes. Les fonctions IA avancées sont disponibles dans les offres Premium.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Puis-je suivre plusieurs recherches en parallèle ?
+          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="faq-a"><div class="inner">Oui. Vous pouvez suivre autant de candidatures que nécessaire, dans différents secteurs (IT, data, IA, product, digital, no-code) et différents formats (stage, alternance, premier emploi).</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Puis-je stocker mon CV ?
+          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="faq-a"><div class="inner">Oui. Déposez votre CV (PDF ou Word) dans l'espace « Mon CV ». L'analyse IA identifie vos points forts, vos points à améliorer et vous propose des suggestions concrètes adaptées aux métiers de la tech.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Mes données sont-elles sécurisées ?
+          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="faq-a"><div class="inner">Oui. Vos données sont chiffrées, hébergées en Europe et jamais revendues. JobTracker est conforme au RGPD : vous gardez le contrôle total et pouvez exporter ou supprimer vos données à tout moment.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Faut-il installer quelque chose ?
+          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="faq-a"><div class="inner">Non. JobTracker fonctionne directement dans votre navigateur, sur ordinateur, tablette et mobile. Vous retrouvez votre pipeline partout, sans installation.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="section">
+  <div class="container">
+    <div class="cta-banner reveal">
+      <h2>Lancez votre recherche aujourd'hui</h2>
+      <p>Le premier pas, c'est de tout réunir au même endroit. Le reste suit.</p>
+      <div class="cta-row">
+        <a href="Connexion.html#inscription" class="btn btn-primary btn-lg">Créer mon compte gratuitement</a>
+        <a href="app/JobTracker.html" class="btn btn-ghost btn-lg">Explorer l'application →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="about">
+        <a href="index.html" class="jt-logo"><span class="mark"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="13" width="4.5" height="8" rx="1.6" fill="white"/><rect x="9.75" y="8" width="4.5" height="13" rx="1.6" fill="white"/><rect x="16.5" y="3" width="4.5" height="18" rx="1.6" fill="white" opacity="0.92"/></svg></span><span class="jt-name">Job<b>Tracker</b></span></a>
+        <p>Le CRM personnel des étudiants et jeunes diplômés pour décrocher leur stage, alternance ou premier emploi dans la tech.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Produit</h4>
+        <a href="index.html">Fonctionnalités</a>
+        <a href="Tarifs.html">Tarifs</a>
+        <a href="app/JobTracker.html">L'application</a>
+        <a href="#demo">Démonstration</a>
+      </div>
+      <div class="footer-col">
+        <h4>Ressources</h4>
+        <a href="Blog.html">Blog</a>
+        <a href="Guide.html">Guide utilisateur</a>
+        <a href="Contact.html">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Compte</h4>
+        <a href="Connexion.html">Connexion</a>
+        <a href="Connexion.html#inscription">Créer un compte</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 JobTracker. Tous droits réservés.</span>
+      <span>Hébergé en Europe · Conforme RGPD</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

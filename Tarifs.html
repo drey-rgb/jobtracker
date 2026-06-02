@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobTracker — Tarifs</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .price-hero { padding: 72px 0 24px; text-align: center; }
+  .price-hero h1 { font-size: clamp(34px, 4.6vw, 52px); font-weight: 800; letter-spacing: -0.035em; margin-top: 16px; }
+  .price-hero p { font-size: 19px; color: var(--text-muted); margin-top: 16px; max-width: 600px; margin-left: auto; margin-right: auto; }
+
+  .seg { display: inline-flex; background: var(--surface-2); border-radius: var(--r-pill); padding: 4px; margin-top: 28px; }
+  .seg button { border: none; background: none; padding: 9px 20px; border-radius: var(--r-pill); font-weight: 600; font-size: 14.5px; color: var(--text-muted); transition: all .18s ease; }
+  .seg button.active { background: #fff; color: var(--text); box-shadow: var(--sh-sm); }
+
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 16px; align-items: start; }
+  .plan {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg);
+    padding: 30px; box-shadow: var(--sh-xs); position: relative; transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .plan:hover { transform: translateY(-4px); box-shadow: var(--sh-lg); }
+  .plan.featured { border-color: var(--primary); box-shadow: 0 16px 40px rgba(99,102,241,0.16); }
+  .plan .tag-pop {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    background: var(--gradient-brand); color: #fff; font-size: 12px; font-weight: 600;
+    padding: 5px 14px; border-radius: var(--r-pill); box-shadow: var(--sh-primary); white-space: nowrap;
+  }
+  .plan h3 { font-size: 21px; }
+  .plan .who { color: var(--text-muted); font-size: 14px; margin-top: 6px; min-height: 40px; }
+  .plan .price { margin: 18px 0 4px; display: flex; align-items: baseline; gap: 4px; }
+  .plan .price .amt { font-size: 44px; font-weight: 800; letter-spacing: -0.04em; }
+  .plan .price .per { color: var(--text-muted); font-size: 15px; font-weight: 500; }
+  .plan .btn { width: 100%; margin: 22px 0; }
+  .plan ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 13px; }
+  .plan ul li { display: flex; align-items: flex-start; gap: 10px; font-size: 14.5px; }
+  .plan ul li .ck { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-hover); display: grid; place-items: center; margin-top: 1px; }
+  .plan ul li .ck svg { width: 12px; height: 12px; }
+  .plan ul li.head { font-weight: 600; color: var(--text); font-size: 13px; text-transform: uppercase; letter-spacing: 0.03em; margin-top: 4px; }
+  .plan ul li.head .ck { display: none; }
+
+  .b2b { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; margin-top: 16px; }
+  .b2b .plan { padding: 34px; }
+  .b2b .plan .ic { width: 50px; height: 50px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 18px; }
+  .b2b .plan .ic svg { width: 24px; height: 24px; }
+
+  .hide { display: none; }
+
+  @media (max-width: 880px){ .plans { grid-template-columns: 1fr; } .b2b { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="container row">
+    <a href="index.html" class="jt-logo"><span class="mark"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="13" width="4.5" height="8" rx="1.6" fill="white"/><rect x="9.75" y="8" width="4.5" height="13" rx="1.6" fill="white"/><rect x="16.5" y="3" width="4.5" height="18" rx="1.6" fill="white" opacity="0.92"/></svg></span><span class="jt-name">Job<b>Tracker</b></span></a>
+    <nav class="links">
+      <a href="index.html">Fonctionnalités</a>
+      <a href="Tarifs.html" class="active">Tarifs</a>
+      <a href="Blog.html">Blog</a>
+      <a href="Guide.html">Guide</a>
+      <a href="Contact.html">Contact</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="actions">
+      <a href="Connexion.html" class="btn btn-subtle">Connexion</a>
+      <a href="Connexion.html#inscription" class="btn btn-primary">Créer mon compte</a>
+    </div>
+    <button class="nav-toggle" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </div>
+</header>
+
+<section class="price-hero container">
+  <span class="eyebrow">Tarifs simples et transparents</span>
+  <h1>Commencez gratuitement,<br>évoluez quand vous voulez</h1>
+  <p>Gratuit à vie pour les étudiants. Passez au Premium quand vous voulez maximiser vos chances avec l'IA.</p>
+  <div class="seg">
+    <button class="active" data-tab="perso" onclick="switchTab('perso')">Pour les candidats</button>
+    <button data-tab="b2b" onclick="switchTab('b2b')">Écoles &amp; entreprises</button>
+  </div>
+</section>
+
+<!-- PERSO PLANS -->
+<section class="section" id="tab-perso" style="padding-top:40px">
+  <div class="container">
+    <div class="plans">
+      <div class="plan reveal in">
+        <h3>Gratuit</h3>
+        <p class="who">Pour les étudiants qui veulent s'organiser.</p>
+        <div class="price"><span class="amt">0 €</span><span class="per">/ mois</span></div>
+        <a href="Connexion.html#inscription" class="btn btn-ghost">Commencer gratuitement</a>
+        <ul>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Suivi des candidatures</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Pipeline Kanban</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Tableau de bord</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Calendrier des entretiens</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Gestion des notes</li>
+        </ul>
+      </div>
+
+      <div class="plan featured reveal in">
+        <span class="tag-pop">★ Le plus populaire</span>
+        <h3>Premium</h3>
+        <p class="who">Pour les candidats qui veulent maximiser leurs chances.</p>
+        <div class="price"><span class="amt">4,99 €</span><span class="per">/ mois</span></div>
+        <a href="Connexion.html#inscription" class="btn btn-primary">Passer au Premium</a>
+        <ul>
+          <li class="head">Tout le plan gratuit, plus :</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Génération de lettres de motivation IA</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Préparation aux entretiens</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Analyse ATS du CV</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Suggestions d'amélioration du profil</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Relances automatiques</li>
+        </ul>
+      </div>
+
+      <div class="plan reveal in">
+        <h3>Premium Plus</h3>
+        <p class="who">Pour les candidats en recherche intensive.</p>
+        <div class="price"><span class="amt">9,99 €</span><span class="per">/ mois</span></div>
+        <a href="Connexion.html#inscription" class="btn btn-ghost">Choisir Premium Plus</a>
+        <ul>
+          <li class="head">Tout le Premium, plus :</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Coach IA carrière</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Simulations d'entretien</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Analyse détaillée du marché</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Recommandations d'offres</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- B2B PLANS -->
+<section class="section hide" id="tab-b2b" style="padding-top:40px">
+  <div class="container">
+    <div class="b2b">
+      <div class="plan reveal in">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-5"/></svg></div>
+        <h3>Écoles &amp; centres de formation</h3>
+        <p class="who">Écoles d'ingénieurs, écoles de commerce, bootcamps IA : suivez la recherche d'alternance de vos étudiants.</p>
+        <div class="price"><span class="amt">49 €</span><span class="per">/ mois</span></div>
+        <a href="Contact.html" class="btn btn-primary">Demander une démo</a>
+        <ul>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Tableau de bord par promotion</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Suivi des recherches d'alternance</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Identification des étudiants à accompagner</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Comptes Premium inclus pour les étudiants</li>
+        </ul>
+      </div>
+
+      <div class="plan reveal in">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M9 17h.01M15 17h.01"/></svg></div>
+        <h3>Entreprises &amp; recruteurs</h3>
+        <p class="who">Accédez à une CVthèque qualifiée de jeunes talents tech et recherchez les profils qui vous correspondent.</p>
+        <div class="price"><span class="amt">99 €</span><span class="per">/ mois</span></div>
+        <a href="Contact.html" class="btn btn-primary">Demander une démo</a>
+        <ul>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Accès à la CVthèque</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Recherche de profils par compétence</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Contact direct avec les candidats</li>
+          <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Profils ciblés IT, data, IA, no-code</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ tarifs -->
+<section class="section-sm bg-surface">
+  <div class="container">
+    <div class="section-head reveal in" style="margin-bottom:36px"><h2 style="font-size:30px">Des questions sur les tarifs ?</h2></div>
+    <div class="faq reveal in">
+      <div class="faq-item open"><button class="faq-q">Le plan gratuit est-il limité dans le temps ?<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div class="faq-a"><div class="inner">Non, le plan gratuit est gratuit à vie pour les étudiants. Aucune carte bancaire n'est requise.</div></div></div>
+      <div class="faq-item"><button class="faq-q">Puis-je changer d'offre à tout moment ?<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div class="faq-a"><div class="inner">Oui. Vous pouvez passer au Premium, redescendre ou résilier quand vous le souhaitez, sans engagement.</div></div></div>
+      <div class="faq-item"><button class="faq-q">Proposez-vous une réduction étudiante sur le Premium ?<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div class="faq-a"><div class="inner">Nos tarifs Premium sont déjà pensés pour des budgets étudiants. Les écoles partenaires peuvent inclure le Premium gratuitement pour leurs étudiants via l'offre B2B.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="about"><a href="index.html" class="jt-logo"><span class="mark"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="13" width="4.5" height="8" rx="1.6" fill="white"/><rect x="9.75" y="8" width="4.5" height="13" rx="1.6" fill="white"/><rect x="16.5" y="3" width="4.5" height="18" rx="1.6" fill="white" opacity="0.92"/></svg></span><span class="jt-name">Job<b>Tracker</b></span></a><p>Le CRM personnel des étudiants pour décrocher leur alternance dans la tech.</p></div>
+      <div class="footer-col"><h4>Produit</h4><a href="index.html">Fonctionnalités</a><a href="Tarifs.html">Tarifs</a><a href="app/JobTracker.html">L'application</a></div>
+      <div class="footer-col"><h4>Ressources</h4><a href="Blog.html">Blog</a><a href="Guide.html">Guide utilisateur</a><a href="Contact.html">Contact</a></div>
+      <div class="footer-col"><h4>Compte</h4><a href="Connexion.html">Connexion</a><a href="Connexion.html#inscription">Créer un compte</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 JobTracker. Tous droits réservés.</span><span>Hébergé en Europe · Conforme RGPD</span></div>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+<script>
+  function switchTab(t){
+    document.querySelectorAll('.seg button').forEach(function(b){ b.classList.toggle('active', b.dataset.tab===t); });
+    document.getElementById('tab-perso').classList.toggle('hide', t!=='perso');
+    document.getElementById('tab-b2b').classList.toggle('hide', t!=='b2b');
+  }
+</script>
+</body>
+</html>

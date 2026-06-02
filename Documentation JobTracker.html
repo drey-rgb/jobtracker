@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobTracker — Document de référence produit</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<style>
+  body { background: var(--surface); }
+  .doc-top { background: var(--gradient-brand); color: #fff; padding: 56px 0 48px; position: relative; overflow: hidden; }
+  .doc-top::after { content:""; position:absolute; top:-120px; right:-80px; width:380px; height:380px; border-radius:50%; background: radial-gradient(circle, rgba(255,255,255,0.18), transparent 65%); }
+  .doc-top .jt-logo { color:#fff; position:relative; }
+  .doc-top .jt-logo .mark { background: rgba(255,255,255,0.18); box-shadow:none; }
+  .doc-top h1 { color:#fff; font-size: clamp(32px,4.4vw,46px); font-weight:800; letter-spacing:-0.035em; margin-top:22px; max-width:760px; position:relative; }
+  .doc-top p { color: rgba(255,255,255,0.9); font-size:18px; margin-top:14px; max-width:620px; position:relative; }
+  .doc-top .meta-pills { display:flex; gap:10px; margin-top:24px; flex-wrap:wrap; position:relative; }
+  .doc-top .mp { background: rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.24); border-radius:999px; padding:7px 15px; font-size:13px; font-weight:600; }
+
+  .doc-layout { display:grid; grid-template-columns: 256px 1fr; gap:56px; padding: 48px 0 100px; align-items:start; }
+  .doc-toc { position:sticky; top:24px; align-self:start; max-height: calc(100vh - 48px); overflow-y:auto; }
+  .doc-toc h4 { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-faint); margin-bottom:12px; }
+  .doc-toc a { display:flex; gap:10px; font-size:14px; color:var(--text-muted); padding:8px 12px; border-radius:var(--r-sm); border-left:2px solid transparent; transition:all .15s ease; }
+  .doc-toc a .n { font-family:var(--font-mono); font-size:12px; color:var(--text-faint); width:18px; flex-shrink:0; }
+  .doc-toc a:hover { background:#fff; color:var(--text); }
+  .doc-toc a.active { color:var(--primary-hover); background:var(--primary-soft); border-left-color:var(--primary); font-weight:600; }
+  .doc-toc a.active .n { color: var(--primary-hover); }
+
+  .doc-content section { scroll-margin-top: 24px; margin-bottom: 64px; }
+  .doc-content section:last-child { margin-bottom: 0; }
+  .sec-num { font-family:var(--font-mono); font-size:13px; color:var(--primary); font-weight:600; }
+  .doc-content h2 { font-size: clamp(26px,3vw,34px); letter-spacing:-0.03em; margin:6px 0 8px; }
+  .lead { font-size:17px; color:var(--text-muted); margin-bottom:24px; max-width:760px; }
+  .doc-content h3 { font-size:19px; margin:30px 0 12px; }
+  .doc-content h4 { font-size:15px; margin:20px 0 10px; }
+  .doc-content p { color: var(--text); font-size:15.5px; margin-bottom:14px; }
+  .doc-content p.muted { color: var(--text-muted); }
+  .doc-content ul, .doc-content ol { margin:0 0 16px; padding-left:22px; color:var(--text); font-size:15.5px; }
+  .doc-content li { margin-bottom:8px; }
+  .doc-content strong { font-weight:600; }
+
+  .card { background:#fff; border:1px solid var(--border); border-radius:var(--r-lg); box-shadow:var(--sh-xs); }
+  .card-pad { padding:24px; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  @media (max-width:860px){ .grid-2,.grid-3 { grid-template-columns:1fr; } }
+
+  /* persona */
+  .persona { display:flex; gap:18px; }
+  .persona .ava { width:60px; height:60px; border-radius:50%; flex-shrink:0; display:grid; place-items:center; color:#fff; font-weight:800; font-size:22px; }
+  .persona h4 { margin:0; font-size:18px; }
+  .persona .role { color:var(--text-muted); font-size:14px; margin-bottom:10px; }
+  .persona .tag { display:inline-block; font-size:11.5px; font-weight:600; background:var(--surface-2); color:var(--text-muted); padding:3px 9px; border-radius:999px; margin:0 5px 5px 0; }
+  .pblock { font-size:14px; }
+  .pblock b { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-faint); margin:12px 0 5px; }
+
+  /* table */
+  table.t { width:100%; border-collapse:collapse; font-size:14px; background:#fff; border:1px solid var(--border); border-radius:var(--r-md); overflow:hidden; }
+  table.t th { text-align:left; background:var(--surface); font-size:12px; text-transform:uppercase; letter-spacing:.03em; color:var(--text-faint); font-weight:600; padding:11px 14px; border-bottom:1px solid var(--border); }
+  table.t td { padding:11px 14px; border-bottom:1px solid var(--surface-2); vertical-align:top; }
+  table.t tr:last-child td { border-bottom:none; }
+  table.t td code, .ic-code { font-family:var(--font-mono); font-size:12.5px; background:var(--surface-2); padding:2px 7px; border-radius:5px; color:var(--primary-hover); }
+  .pk { font-size:10.5px; font-weight:700; color:var(--accent); letter-spacing:.03em; }
+  .fk { font-size:10.5px; font-weight:700; color:var(--info); letter-spacing:.03em; }
+
+  /* journey */
+  .journey { display:flex; gap:0; overflow-x:auto; padding-bottom:8px; }
+  .jstep { min-width:160px; flex:1; padding:0 14px; position:relative; }
+  .jstep:not(:last-child)::after { content:"→"; position:absolute; right:-8px; top:14px; color:var(--border-strong); font-size:18px; }
+  .jstep .jn { width:34px; height:34px; border-radius:10px; background:var(--primary-soft); color:var(--primary-hover); font-weight:700; display:grid; place-items:center; margin-bottom:10px; }
+  .jstep b { font-size:14.5px; }
+  .jstep p { font-size:13px; color:var(--text-muted); margin-top:4px; }
+
+  /* user stories */
+  .epic { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#fff; padding:4px 10px; border-radius:999px; display:inline-block; margin-bottom:2px; }
+
+  /* sitemap tree */
+  .tree { font-family:var(--font-mono); font-size:13.5px; line-height:1.9; background:#0f172a; color:#cbd5e1; border-radius:var(--r-md); padding:22px 24px; overflow-x:auto; }
+  .tree .root { color:#fff; font-weight:600; }
+  .tree .br { color:#64748b; }
+  .tree .leaf { color:#a5b4fc; }
+  .tree .note { color:#64748b; }
+
+  /* palette */
+  .swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; }
+  .sw { border:1px solid var(--border); border-radius:var(--r-md); overflow:hidden; background:#fff; }
+  .sw .chip { height:64px; }
+  .sw .lbl { padding:10px 12px; }
+  .sw .lbl b { font-size:13px; display:block; }
+  .sw .lbl code { font-family:var(--font-mono); font-size:12px; color:var(--text-muted); }
+
+  /* status legend */
+  .statgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  @media (max-width:680px){ .statgrid { grid-template-columns:1fr 1fr; } }
+  .statrow { display:flex; align-items:center; gap:9px; font-size:13.5px; padding:9px 12px; border:1px solid var(--border); border-radius:var(--r-sm); background:#fff; }
+  .statrow .d { width:11px; height:11px; border-radius:50%; flex-shrink:0; }
+  .statrow .o { margin-left:auto; font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); }
+
+  /* roadmap */
+  .road { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  @media (max-width:860px){ .road { grid-template-columns:1fr; } }
+  .road .col { border:1px solid var(--border); border-radius:var(--r-lg); background:#fff; overflow:hidden; }
+  .road .col .h { padding:18px 20px; color:#fff; }
+  .road .col .h .ph { font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; opacity:.85; }
+  .road .col .h h4 { color:#fff; font-size:19px; margin:4px 0 0; }
+  .road .col .h .when { font-size:13px; opacity:.85; margin-top:3px; }
+  .road .col .body { padding:18px 20px; }
+  .road .col .body .grp { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--text-faint); margin:14px 0 8px; }
+  .road .col .body .grp:first-child { margin-top:0; }
+  .road .col .body li { font-size:13.5px; margin-bottom:7px; }
+  .road .col .body ul { padding-left:18px; margin:0; }
+  .check-li { list-style:none; padding-left:0 !important; }
+  .check-li li { display:flex; gap:9px; align-items:flex-start; }
+  .check-li li::before { content:"✓"; color:var(--success); font-weight:700; flex-shrink:0; }
+
+  .callout { background:var(--primary-softer); border:1px solid #e0e3fb; border-radius:var(--r-md); padding:16px 18px; font-size:14.5px; display:flex; gap:12px; margin:18px 0; }
+  .callout .i { color:var(--primary); flex-shrink:0; font-size:18px; }
+  .meta-table td:first-child { font-weight:600; width:200px; color:var(--text-muted); }
+
+  .print-btn { position:fixed; bottom:24px; right:24px; z-index:50; }
+  @media print {
+    .doc-toc, .print-btn { display:none; }
+    .doc-layout { grid-template-columns:1fr; display:block; }
+    body { background:#fff; }
+    .doc-content section { page-break-inside:avoid; }
+  }
+  @media (max-width:860px){ .doc-layout { grid-template-columns:1fr; gap:0; } .doc-toc { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="doc-top">
+  <div class="container">
+    <span class="jt-logo"><span class="mark"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="13" width="4.5" height="8" rx="1.6" fill="white"/><rect x="9.75" y="8" width="4.5" height="13" rx="1.6" fill="white"/><rect x="16.5" y="3" width="4.5" height="18" rx="1.6" fill="white" opacity="0.92"/></svg></span><span class="jt-name">Job<b>Tracker</b></span></span>
+    <h1>Document de référence produit</h1>
+    <p>Tout ce qu'une équipe produit, design ou développement doit savoir pour reprendre et faire évoluer JobTracker.</p>
+    <div class="meta-pills">
+      <span class="mp">Version 1.0</span>
+      <span class="mp">Statut : prototype haute-fidélité</span>
+      <span class="mp">Mis à jour le 01/06/2026</span>
+      <span class="mp">FR · Light mode</span>
+    </div>
+  </div>
+</header>
+
+<div class="container doc-layout">
+  <!-- TOC -->
+  <aside class="doc-toc">
+    <h4>Sommaire</h4>
+    <a href="#vision" class="active"><span class="n">01</span> Vision produit</a>
+    <a href="#personas"><span class="n">02</span> Personas</a>
+    <a href="#parcours"><span class="n">03</span> Parcours utilisateur</a>
+    <a href="#stories"><span class="n">04</span> User stories</a>
+    <a href="#archi"><span class="n">05</span> Architecture</a>
+    <a href="#arbo"><span class="n">06</span> Arborescence des écrans</a>
+    <a href="#bdd"><span class="n">07</span> Base de données</a>
+    <a href="#composants"><span class="n">08</span> Composants UI</a>
+    <a href="#palette"><span class="n">09</span> Palette de couleurs</a>
+    <a href="#ds"><span class="n">10</span> Design system</a>
+    <a href="#roadmap"><span class="n">11</span> Roadmap</a>
+  </aside>
+
+  <div class="doc-content">
+
+    <!-- 01 VISION -->
+    <section id="vision">
+      <span class="sec-num">01</span>
+      <h2>Vision produit</h2>
+      <p class="lead">JobTracker aide les étudiants et jeunes diplômés à gérer leur recherche d'emploi comme un commercial gère son pipeline de prospects.</p>
+      <p>L'idée centrale : <strong>gérer ses candidatures comme un commercial gère ses prospects</strong>, depuis un seul outil, sans jongler entre Excel, Notion et des dizaines d'onglets. JobTracker centralise les candidatures, améliore l'organisation et augmente les chances d'obtenir un stage, une alternance ou un premier emploi grâce à l'intelligence artificielle.</p>
+
+      <div class="grid-3" style="margin-top:24px">
+        <div class="card card-pad"><h4 style="margin-top:0">Problème</h4><p class="muted" style="font-size:14px;margin:0">Les candidats perdent le fil : candidatures dispersées, relances oubliées, entretiens mal préparés, CV non optimisé pour les filtres ATS.</p></div>
+        <div class="card card-pad"><h4 style="margin-top:0">Solution</h4><p class="muted" style="font-size:14px;margin:0">Un CRM personnel : pipeline visuel à 9 statuts, tableau de bord, calendrier, et un assistant IA pour rédiger, préparer et analyser.</p></div>
+        <div class="card card-pad"><h4 style="margin-top:0">Cible</h4><p class="muted" style="font-size:14px;margin:0">Étudiants &amp; jeunes diplômés en IT, data, IA, product, digital et no-code. Modèle B2B vers écoles et recruteurs.</p></div>
+      </div>
+
+      <h3>Positionnement</h3>
+      <p>Un produit qui doit paraître <strong>moderne, premium et crédible comme un vrai SaaS commercialisé</strong> — et non un simple dashboard administratif. Inspiration : la clarté de Linear, la souplesse de Notion, la rigueur de Stripe.</p>
+
+      <h3>Objectifs mesurables (proposés)</h3>
+      <ul>
+        <li><strong>Activation :</strong> 70 % des inscrits ajoutent ≥ 3 candidatures dans la première semaine.</li>
+        <li><strong>Rétention :</strong> 40 % des utilisateurs actifs hebdomadaires après 4 semaines.</li>
+        <li><strong>Valeur :</strong> réduction mesurée des relances oubliées (objectif marketing : « 3× moins de candidatures oubliées »).</li>
+        <li><strong>Conversion :</strong> 5 % des comptes gratuits vers Premium ; signature des premières écoles partenaires (B2B).</li>
+      </ul>
+    </section>
+
+    <!-- 02 PERSONAS -->
+    <section id="personas">
+      <span class="sec-num">02</span>
+      <h2>Personas</h2>
+      <p class="lead">Un persona principal (le candidat) et deux personas secondaires issus du modèle B2B.</p>
+
+      <div class="card card-pad" style="margin-bottom:18px">
+        <div class="persona">
+          <div class="ava" style="background:var(--gradient-brand)">EM</div>
+          <div style="flex:1">
+            <h4>Emma Martin — persona principal</h4>
+            <div class="role">24 ans · Étudiante en Master Data &amp; IA · recherche une alternance</div>
+            <span class="tag">LinkedIn</span><span class="tag">Welcome to the Jungle</span><span class="tag">Hellowork</span><span class="tag">Indeed</span><span class="tag">Suivi sur Excel</span>
+            <div class="grid-2" style="margin-top:8px">
+              <div class="pblock">
+                <b>Objectifs</b>
+                Centraliser toute sa recherche dans un seul outil. Ne plus oublier de relancer. Arriver préparée en entretien.
+              </div>
+              <div class="pblock">
+                <b>Frustrations</b>
+                Candidatures éparpillées entre Excel et 30 onglets. Relances oubliées. Lettres de motivation chronophages. Doutes sur son CV.
+              </div>
+            </div>
+            <div class="pblock"><b>Citation</b><em>« Je veux gérer ma recherche d'alternance comme un pro, sans rien laisser passer. »</em></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-pad">
+          <div class="persona">
+            <div class="ava" style="background:#A855F7">EC</div>
+            <div>
+              <h4>Responsable insertion — École</h4>
+              <div class="role">Centre de formation / école d'ingénieurs / bootcamp IA</div>
+              <div class="pblock"><b>Objectif</b>Suivre l'avancement de la recherche d'alternance de ses promotions, repérer les étudiants à accompagner.</div>
+              <div class="pblock"><b>Besoin clé</b>Tableau de bord par promotion + comptes Premium pour les étudiants. Offre B2B à 49 €/mois.</div>
+            </div>
+          </div>
+        </div>
+        <div class="card card-pad">
+          <div class="persona">
+            <div class="ava" style="background:#0EA5E9">RH</div>
+            <div>
+              <h4>Recruteur — Entreprise</h4>
+              <div class="role">Startup / scale-up tech en recherche de jeunes talents</div>
+              <div class="pblock"><b>Objectif</b>Accéder à une CVthèque qualifiée de profils juniors en IT/data/IA/no-code.</div>
+              <div class="pblock"><b>Besoin clé</b>Recherche de profils par compétence + contact direct. Offre B2B à 99 €/mois.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 PARCOURS -->
+    <section id="parcours">
+      <span class="sec-num">03</span>
+      <h2>Parcours utilisateur</h2>
+      <p class="lead">Le parcours nominal d'Emma, de la découverte à l'obtention de son alternance.</p>
+
+      <div class="card card-pad">
+        <div class="journey">
+          <div class="jstep"><div class="jn">1</div><b>Découverte</b><p>Arrive sur la Home via un post LinkedIn. Comprend la promesse, regarde la démo.</p></div>
+          <div class="jstep"><div class="jn">2</div><b>Inscription</b><p>Crée un compte gratuit (email ou SSO). Aucune carte bancaire.</p></div>
+          <div class="jstep"><div class="jn">3</div><b>Onboarding</b><p>Découvre le dashboard, ajoute ses 3-4 premières candidatures.</p></div>
+          <div class="jstep"><div class="jn">4</div><b>Suivi</b><p>Met à jour les statuts dans le pipeline Kanban, prend des notes.</p></div>
+          <div class="jstep"><div class="jn">5</div><b>Préparation IA</b><p>Génère une lettre, prépare ses entretiens, analyse son CV.</p></div>
+          <div class="jstep"><div class="jn">6</div><b>Relances</b><p>L'assistant suggère les candidatures à relancer au bon moment.</p></div>
+          <div class="jstep"><div class="jn">7</div><b>Conversion</b><p>Décroche un entretien final, puis une offre acceptée. 🎉</p></div>
+        </div>
+      </div>
+
+      <h3>Moments de vérité</h3>
+      <ul>
+        <li><strong>Première candidature ajoutée</strong> — le pipeline prend vie ; c'est l'instant d'activation.</li>
+        <li><strong>Première relance suggérée</strong> — l'utilisateur perçoit la valeur proactive de l'outil.</li>
+        <li><strong>Première lettre générée</strong> — démonstration concrète de l'IA, déclencheur de passage au Premium.</li>
+      </ul>
+    </section>
+
+    <!-- 04 USER STORIES -->
+    <section id="stories">
+      <span class="sec-num">04</span>
+      <h2>User stories</h2>
+      <p class="lead">Regroupées par epic. Format : « En tant que…, je veux…, afin de… ».</p>
+
+      <h3><span class="epic" style="background:#6366F1">Suivi des candidatures</span></h3>
+      <table class="t">
+        <thead><tr><th>ID</th><th>User story</th><th>Priorité</th></tr></thead>
+        <tbody>
+          <tr><td><code>US-01</code></td><td>En tant que candidat, je veux ajouter une candidature (entreprise, poste, lien, lieu, salaire, date, statut, commentaire) afin de tout centraliser.</td><td>MVP</td></tr>
+          <tr><td><code>US-02</code></td><td>En tant que candidat, je veux visualiser mes candidatures dans un pipeline Kanban à 9 statuts afin de voir ma progression d'un coup d'œil.</td><td>MVP</td></tr>
+          <tr><td><code>US-03</code></td><td>En tant que candidat, je veux faire glisser une carte d'un statut à l'autre afin de mettre à jour facilement l'avancement.</td><td>MVP</td></tr>
+          <tr><td><code>US-04</code></td><td>En tant que candidat, je veux une vue liste avec recherche et filtres (statut, entreprise, lieu) afin de retrouver rapidement une candidature.</td><td>MVP</td></tr>
+          <tr><td><code>US-05</code></td><td>En tant que candidat, je veux modifier ou supprimer une candidature afin de garder mes données à jour.</td><td>MVP</td></tr>
+          <tr><td><code>US-06</code></td><td>En tant que candidat, je veux consulter une fiche détaillée avec l'historique des changements de statut (timeline) afin de retracer mon parcours.</td><td>MVP</td></tr>
+        </tbody>
+      </table>
+
+      <h3><span class="epic" style="background:#A855F7">Pilotage &amp; motivation</span></h3>
+      <table class="t">
+        <thead><tr><th>ID</th><th>User story</th><th>Priorité</th></tr></thead>
+        <tbody>
+          <tr><td><code>US-07</code></td><td>En tant que candidat, je veux un tableau de bord avec 4 KPI (candidatures, entretiens, refus, offres) afin de mesurer mon activité.</td><td>MVP</td></tr>
+          <tr><td><code>US-08</code></td><td>En tant que candidat, je veux un graphique d'évolution dans le temps afin de visualiser mon rythme de candidature.</td><td>MVP</td></tr>
+          <tr><td><code>US-09</code></td><td>En tant que candidat, je veux une micro-copie encourageante (états vides, confirmations) afin de rester motivé.</td><td>MVP</td></tr>
+        </tbody>
+      </table>
+
+      <h3><span class="epic" style="background:#0EA5E9">Assistant IA</span></h3>
+      <table class="t">
+        <thead><tr><th>ID</th><th>User story</th><th>Priorité</th></tr></thead>
+        <tbody>
+          <tr><td><code>US-10</code></td><td>En tant que candidat, je veux générer une lettre de motivation pré-remplie (entreprise, poste, ton) afin de gagner du temps.</td><td>V2</td></tr>
+          <tr><td><code>US-11</code></td><td>En tant que candidat, je veux me préparer à un entretien (questions probables STAR, fiche entreprise, notes) afin d'arriver confiant.</td><td>V2</td></tr>
+          <tr><td><code>US-12</code></td><td>En tant que candidat, je veux analyser mon CV (points forts, à améliorer, suggestions) afin de l'optimiser pour les ATS.</td><td>V2</td></tr>
+          <tr><td><code>US-13</code></td><td>En tant que candidat, je veux discuter avec un assistant qui me suggère des relances et des entreprises pertinentes afin d'être guidé.</td><td>V2</td></tr>
+        </tbody>
+      </table>
+
+      <h3><span class="epic" style="background:#10B981">B2B</span></h3>
+      <table class="t">
+        <thead><tr><th>ID</th><th>User story</th><th>Priorité</th></tr></thead>
+        <tbody>
+          <tr><td><code>US-14</code></td><td>En tant qu'école, je veux suivre la recherche d'alternance de mes promotions afin d'accompagner mes étudiants.</td><td>V3</td></tr>
+          <tr><td><code>US-15</code></td><td>En tant que recruteur, je veux rechercher des profils dans une CVthèque afin de sourcer des talents juniors.</td><td>V3</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 05 ARCHITECTURE -->
+    <section id="archi">
+      <span class="sec-num">05</span>
+      <h2>Architecture de l'application</h2>
+      <p class="lead">Le prototype actuel est en HTML/CSS + React (via Babel in-browser). Deux blocs : un site vitrine multi-pages et une application à onglets en single-page.</p>
+
+      <h3>Stack du prototype</h3>
+      <table class="t meta-table">
+        <tbody>
+          <tr><td>Vitrine</td><td>Pages HTML statiques partageant <code>assets/tokens.css</code> + <code>assets/site.css</code> + <code>assets/site.js</code>.</td></tr>
+          <tr><td>Application</td><td>SPA React 18 (UMD) transpilée par Babel standalone, découpée en fichiers <code>.jsx</code> chargés en série.</td></tr>
+          <tr><td>État</td><td>État React local au composant <code>App</code>, persistance <code>localStorage</code> (clé <code>jt_cands_v1</code>, notes <code>jt_notes_&lt;id&gt;</code>).</td></tr>
+          <tr><td>IA</td><td>Simulée (contenus pré-écrits + latence factice). À remplacer par un vrai backend LLM en production.</td></tr>
+          <tr><td>Typographie</td><td>Geist &amp; Geist Mono (Google Fonts).</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Structure des fichiers</h3>
+      <div class="tree">
+<span class="root">JobTracker/</span>
+<span class="br">├─</span> Home.html              <span class="note"># vitrine — accueil</span>
+<span class="br">├─</span> Tarifs.html            <span class="note"># vitrine — tarifs (Freemium + B2B)</span>
+<span class="br">├─</span> Connexion.html         <span class="note"># vitrine — login / inscription</span>
+<span class="br">├─</span> Blog.html              <span class="note"># vitrine — blog filtrable</span>
+<span class="br">├─</span> Guide.html             <span class="note"># vitrine — guide utilisateur</span>
+<span class="br">├─</span> Contact.html           <span class="note"># vitrine — contact</span>
+<span class="br">├─</span> <span class="leaf">assets/</span>
+<span class="br">│  ├─</span> tokens.css          <span class="note"># design tokens partagés</span>
+<span class="br">│  ├─</span> site.css            <span class="note"># composants vitrine</span>
+<span class="br">│  └─</span> site.js             <span class="note"># nav mobile, FAQ, reveal</span>
+<span class="br">└─</span> <span class="leaf">app/</span>
+<span class="br">   ├─</span> JobTracker.html     <span class="note"># shell de l'app</span>
+<span class="br">   ├─</span> app.css             <span class="note"># styles de l'app</span>
+<span class="br">   ├─</span> data.js             <span class="note"># statuts + données démo</span>
+<span class="br">   ├─</span> components.jsx      <span class="note"># icônes, badges, modale, toast</span>
+<span class="br">   ├─</span> dashboard.jsx       <span class="note"># vue Dashboard</span>
+<span class="br">   ├─</span> pipeline.jsx        <span class="note"># Kanban + vue liste</span>
+<span class="br">   ├─</span> calendar.jsx        <span class="note"># calendrier des entretiens</span>
+<span class="br">   ├─</span> detail.jsx          <span class="note"># fiche détail + formulaire</span>
+<span class="br">   ├─</span> ai.jsx              <span class="note"># lettre, prépa entretien, CV</span>
+<span class="br">   ├─</span> settings.jsx        <span class="note"># paramètres + assistant chat</span>
+<span class="br">   └─</span> app.jsx             <span class="note"># shell, routing, état global</span>
+      </div>
+
+      <div class="callout"><span class="i">ℹ</span><div><strong>Vers la production.</strong> Migrer la SPA vers un framework compilé (Next.js / Vite + React), brancher une vraie base de données et une API, et remplacer l'IA simulée par des appels LLM côté serveur. Le découpage en composants actuel se transpose directement.</div></div>
+    </section>
+
+    <!-- 06 ARBORESCENCE -->
+    <section id="arbo">
+      <span class="sec-num">06</span>
+      <h2>Arborescence des écrans</h2>
+      <p class="lead">Cartographie complète des écrans, vitrine et application.</p>
+      <div class="tree">
+<span class="root">Site vitrine (public)</span>
+<span class="br">├─</span> Accueil <span class="note"># hero, valeurs, captures, démo, FAQ, CTA</span>
+<span class="br">├─</span> Tarifs <span class="note"># onglet « Candidats » (3 offres) / « Écoles &amp; entreprises » (2 offres)</span>
+<span class="br">├─</span> Blog <span class="note"># articles filtrables : IA, marché, conseils</span>
+<span class="br">├─</span> Guide utilisateur <span class="note"># 6 étapes avec sommaire latéral</span>
+<span class="br">├─</span> Contact <span class="note"># formulaire + coordonnées</span>
+<span class="br">└─</span> Connexion / Inscription <span class="note"># split-screen, bascule login ↔ signup</span>
+
+<span class="root">Application (authentifiée)</span>
+<span class="br">├─</span> <span class="leaf">Dashboard</span> <span class="note"># 4 KPI, graphique, dernières candidatures, roadmap IA</span>
+<span class="br">├─</span> <span class="leaf">Pipeline</span> <span class="note"># Kanban 9 colonnes, glisser-déposer</span>
+<span class="br">├─</span> <span class="leaf">Mes candidatures</span> <span class="note"># tableau triable, recherche, filtres</span>
+<span class="br">│  ├─</span> Fiche détail <span class="note"># drawer : infos, notes, timeline, actions IA</span>
+<span class="br">│  └─</span> Formulaire <span class="note"># modale ajout / édition</span>
+<span class="br">├─</span> <span class="leaf">Calendrier</span> <span class="note"># grille mensuelle des entretiens + panneau « prochains entretiens »</span>
+<span class="br">├─</span> <span class="leaf">Mon CV</span> <span class="note"># upload → analyse en 3 blocs + analyse ciblée</span>
+<span class="br">├─</span> <span class="leaf">Lettre de motivation (IA)</span> <span class="note"># 2 colonnes : contexte / document éditable</span>
+<span class="br">├─</span> <span class="leaf">Préparation entretien (IA)</span> <span class="note"># onglets : questions / infos / notes</span>
+<span class="br">├─</span> <span class="leaf">Paramètres</span> <span class="note"># profil, abonnement, notifications, données</span>
+<span class="br">└─</span> <span class="leaf">Assistant IA</span> <span class="note"># chat flottant, accessible partout</span>
+      </div>
+    </section>
+
+    <!-- 07 BDD -->
+    <section id="bdd">
+      <span class="sec-num">07</span>
+      <h2>Structure de la base de données</h2>
+      <p class="lead">Modèle relationnel cible (production). Le prototype stocke l'équivalent en <code>localStorage</code>.</p>
+
+      <h3><code>user</code></h3>
+      <table class="t">
+        <thead><tr><th>Champ</th><th>Type</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code> <span class="pk">PK</span></td><td>uuid</td><td>Identifiant unique</td></tr>
+          <tr><td><code>first_name</code></td><td>varchar</td><td>Prénom</td></tr>
+          <tr><td><code>last_name</code></td><td>varchar</td><td>Nom</td></tr>
+          <tr><td><code>email</code></td><td>varchar</td><td>Unique, indexé</td></tr>
+          <tr><td><code>password_hash</code></td><td>varchar</td><td>Ou identité SSO (Google / LinkedIn)</td></tr>
+          <tr><td><code>formation</code></td><td>varchar</td><td>Ex. « Master Data &amp; IA »</td></tr>
+          <tr><td><code>plan</code></td><td>enum</td><td><code>gratuit</code> · <code>premium</code> · <code>premium_plus</code></td></tr>
+          <tr><td><code>org_id</code> <span class="fk">FK</span></td><td>uuid?</td><td>→ <code>organization.id</code> (si rattaché à une école)</td></tr>
+          <tr><td><code>created_at</code></td><td>timestamp</td><td></td></tr>
+        </tbody>
+      </table>
+
+      <h3><code>application</code> (candidature)</h3>
+      <table class="t">
+        <thead><tr><th>Champ</th><th>Type</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code> <span class="pk">PK</span></td><td>uuid</td><td></td></tr>
+          <tr><td><code>user_id</code> <span class="fk">FK</span></td><td>uuid</td><td>→ <code>user.id</code></td></tr>
+          <tr><td><code>company</code></td><td>varchar</td><td>Nom de l'entreprise (requis)</td></tr>
+          <tr><td><code>role</code></td><td>varchar</td><td>Intitulé du poste (requis)</td></tr>
+          <tr><td><code>url</code></td><td>text</td><td>Lien vers l'offre</td></tr>
+          <tr><td><code>location</code></td><td>varchar</td><td>Localisation</td></tr>
+          <tr><td><code>salary</code></td><td>varchar</td><td>Texte libre (« 1 300 €/mois », « selon profil »)</td></tr>
+          <tr><td><code>applied_date</code></td><td>date</td><td>Date de candidature</td></tr>
+          <tr><td><code>status</code></td><td>enum</td><td>9 valeurs (voir ci-dessous)</td></tr>
+          <tr><td><code>comment</code></td><td>text</td><td>Notes personnelles / contacts / ressenti</td></tr>
+          <tr><td><code>color</code></td><td>varchar</td><td>Couleur d'avatar dérivée</td></tr>
+          <tr><td><code>created_at / updated_at</code></td><td>timestamp</td><td></td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="font-size:13.5px">Enum <code>status</code> : <code>repere</code> · <code>a_postuler</code> · <code>envoyee</code> · <code>relance</code> · <code>rh</code> · <code>technique</code> · <code>final</code> · <code>acceptee</code> · <code>refusee</code>.</p>
+
+      <h3><code>status_history</code></h3>
+      <table class="t">
+        <thead><tr><th>Champ</th><th>Type</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code> <span class="pk">PK</span></td><td>uuid</td><td></td></tr>
+          <tr><td><code>application_id</code> <span class="fk">FK</span></td><td>uuid</td><td>→ <code>application.id</code></td></tr>
+          <tr><td><code>status</code></td><td>enum</td><td>Statut atteint</td></tr>
+          <tr><td><code>changed_at</code></td><td>date</td><td>Alimente la timeline de la fiche détail</td></tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2" style="margin-top:18px">
+        <div>
+          <h3><code>cv</code></h3>
+          <table class="t">
+            <tbody>
+              <tr><td><code>id</code> <span class="pk">PK</span></td><td>uuid</td></tr>
+              <tr><td><code>user_id</code> <span class="fk">FK</span></td><td>uuid</td></tr>
+              <tr><td><code>file_url</code></td><td>text</td></tr>
+              <tr><td><code>ats_score</code></td><td>int</td></tr>
+              <tr><td><code>analysis</code></td><td>jsonb</td></tr>
+              <tr><td><code>uploaded_at</code></td><td>timestamp</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3><code>prep_note</code> / <code>checklist_item</code></h3>
+          <table class="t">
+            <tbody>
+              <tr><td><code>id</code> <span class="pk">PK</span></td><td>uuid</td></tr>
+              <tr><td><code>application_id</code> <span class="fk">FK</span></td><td>uuid</td></tr>
+              <tr><td><code>notes</code></td><td>text</td></tr>
+              <tr><td><code>checklist</code></td><td>jsonb</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3><code>organization</code> (B2B)</h3>
+      <table class="t">
+        <thead><tr><th>Champ</th><th>Type</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code> <span class="pk">PK</span></td><td>uuid</td><td></td></tr>
+          <tr><td><code>name</code></td><td>varchar</td><td></td></tr>
+          <tr><td><code>type</code></td><td>enum</td><td><code>ecole</code> · <code>entreprise</code></td></tr>
+          <tr><td><code>plan</code></td><td>enum</td><td>49 €/mois (école) · 99 €/mois (entreprise)</td></tr>
+        </tbody>
+      </table>
+
+      <h4>Relations</h4>
+      <ul>
+        <li><code>user</code> 1 — N <code>application</code></li>
+        <li><code>application</code> 1 — N <code>status_history</code></li>
+        <li><code>user</code> 1 — 1 <code>cv</code> (dernier en date)</li>
+        <li><code>application</code> 1 — 1 <code>prep_note</code></li>
+        <li><code>organization</code> 1 — N <code>user</code> (B2B écoles)</li>
+      </ul>
+    </section>
+
+    <!-- 08 COMPOSANTS -->
+    <section id="composants">
+      <span class="sec-num">08</span>
+      <h2>Composants UI principaux</h2>
+      <p class="lead">Inventaire des composants réutilisables, déjà implémentés dans le prototype.</p>
+      <table class="t">
+        <thead><tr><th>Composant</th><th>Rôle</th><th>États / variantes</th></tr></thead>
+        <tbody>
+          <tr><td><code>Sidebar</code></td><td>Navigation principale fixe + bouton « Ajouter », profil, accès aide</td><td>Desktop fixe / mobile drawer (hamburger)</td></tr>
+          <tr><td><code>TopBar</code></td><td>Titre de vue, recherche globale, notifications</td><td>—</td></tr>
+          <tr><td><code>KPI Card</code></td><td>Indicateur chiffré + icône + tendance</td><td>4 couleurs sémantiques</td></tr>
+          <tr><td><code>StatusBadge</code></td><td>Pastille colorée du statut</td><td>9 statuts · tailles sm / md</td></tr>
+          <tr><td><code>CoChip</code></td><td>Avatar entreprise (initiale + couleur)</td><td>sm / md / lg</td></tr>
+          <tr><td><code>KanbanCard</code></td><td>Carte candidature glissable</td><td>normal / dragging / hover</td></tr>
+          <tr><td><code>DataTable</code></td><td>Tableau triable avec actions de ligne</td><td>tri ↑↓ · hover · état vide</td></tr>
+          <tr><td><code>Calendar</code></td><td>Grille mensuelle des entretiens + panneau « prochains entretiens »</td><td>navigation mois · jour courant · chips par statut</td></tr>
+          <tr><td><code>Modal / Drawer</code></td><td>Formulaire (modale) · fiche détail (drawer)</td><td>fermeture Échap / clic extérieur</td></tr>
+          <tr><td><code>Timeline</code></td><td>Historique vertical des statuts</td><td>étape courante mise en évidence</td></tr>
+          <tr><td><code>Tabs</code></td><td>Onglets (prépa entretien, tarifs)</td><td>actif / inactif</td></tr>
+          <tr><td><code>Accordion</code></td><td>Questions d'entretien / FAQ</td><td>ouvert / fermé animé</td></tr>
+          <tr><td><code>Checklist</code></td><td>To-do « infos entreprise »</td><td>coché / non coché</td></tr>
+          <tr><td><code>UploadZone</code></td><td>Dépôt de CV</td><td>repos / survol / drag-over / chargement</td></tr>
+          <tr><td><code>ChatPanel</code></td><td>Assistant IA flottant</td><td>FAB fermé / panneau ouvert / typing</td></tr>
+          <tr><td><code>Toast</code></td><td>Confirmations (ajout, suppression…)</td><td>auto-dismiss 2,8 s</td></tr>
+          <tr><td><code>EmptyState</code></td><td>États vides encourageants</td><td>icône + titre + texte + action</td></tr>
+          <tr><td><code>Button</code></td><td>Boutons</td><td>primary · ghost · subtle · sm / lg</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 09 PALETTE -->
+    <section id="palette">
+      <span class="sec-num">09</span>
+      <h2>Palette de couleurs</h2>
+      <p class="lead">Indigo en couleur principale, violet en accent, fond blanc et neutres froids. Light mode uniquement.</p>
+
+      <h4>Marque</h4>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:#6366F1"></div><div class="lbl"><b>Primary</b><code>#6366F1</code></div></div>
+        <div class="sw"><div class="chip" style="background:#4F46E5"></div><div class="lbl"><b>Primary Hover</b><code>#4F46E5</code></div></div>
+        <div class="sw"><div class="chip" style="background:#818CF8"></div><div class="lbl"><b>Secondary</b><code>#818CF8</code></div></div>
+        <div class="sw"><div class="chip" style="background:#A855F7"></div><div class="lbl"><b>Accent</b><code>#A855F7</code></div></div>
+      </div>
+
+      <h4 style="margin-top:20px">Sémantique</h4>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:#10B981"></div><div class="lbl"><b>Success</b><code>#10B981</code></div></div>
+        <div class="sw"><div class="chip" style="background:#F59E0B"></div><div class="lbl"><b>Warning</b><code>#F59E0B</code></div></div>
+        <div class="sw"><div class="chip" style="background:#EF4444"></div><div class="lbl"><b>Danger</b><code>#EF4444</code></div></div>
+        <div class="sw"><div class="chip" style="background:#0EA5E9"></div><div class="lbl"><b>Info</b><code>#0EA5E9</code></div></div>
+      </div>
+
+      <h4 style="margin-top:20px">Neutres</h4>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:#FFFFFF;border-bottom:1px solid var(--border)"></div><div class="lbl"><b>Background</b><code>#FFFFFF</code></div></div>
+        <div class="sw"><div class="chip" style="background:#F8FAFC"></div><div class="lbl"><b>Surface</b><code>#F8FAFC</code></div></div>
+        <div class="sw"><div class="chip" style="background:#E2E8F0"></div><div class="lbl"><b>Border</b><code>#E2E8F0</code></div></div>
+        <div class="sw"><div class="chip" style="background:#64748B"></div><div class="lbl"><b>Text Muted</b><code>#64748B</code></div></div>
+        <div class="sw"><div class="chip" style="background:#0F172A"></div><div class="lbl"><b>Text</b><code>#0F172A</code></div></div>
+      </div>
+
+      <h4 style="margin-top:20px">Couleurs des statuts (pipeline)</h4>
+      <div class="statgrid">
+        <div class="statrow"><span class="d" style="background:#64748B"></span>Offre repérée<span class="o">repere</span></div>
+        <div class="statrow"><span class="d" style="background:#6366F1"></span>À postuler<span class="o">a_postuler</span></div>
+        <div class="statrow"><span class="d" style="background:#0EA5E9"></span>Candidature envoyée<span class="o">envoyee</span></div>
+        <div class="statrow"><span class="d" style="background:#818CF8"></span>Relance effectuée<span class="o">relance</span></div>
+        <div class="statrow"><span class="d" style="background:#F59E0B"></span>Entretien RH<span class="o">rh</span></div>
+        <div class="statrow"><span class="d" style="background:#A855F7"></span>Entretien technique<span class="o">technique</span></div>
+        <div class="statrow"><span class="d" style="background:#6366F1"></span>Entretien final<span class="o">final</span></div>
+        <div class="statrow"><span class="d" style="background:#10B981"></span>Acceptée<span class="o">acceptee</span></div>
+        <div class="statrow"><span class="d" style="background:#EF4444"></span>Refusée<span class="o">refusee</span></div>
+      </div>
+    </section>
+
+    <!-- 10 DESIGN SYSTEM -->
+    <section id="ds">
+      <span class="sec-num">10</span>
+      <h2>Design system</h2>
+      <p class="lead">Inspiration Linear / Notion / Stripe : interface dense mais lisible, espaces blancs généreux, cartes blanches à ombres très légères.</p>
+
+      <h3>Typographie</h3>
+      <table class="t">
+        <thead><tr><th>Usage</th><th>Police / poids</th><th>Taille</th></tr></thead>
+        <tbody>
+          <tr><td>Titres principaux (H1)</td><td>Geist 800</td><td>38–60 px</td></tr>
+          <tr><td>Titres de section (H2)</td><td>Geist 800</td><td>26–34 px</td></tr>
+          <tr><td>Sous-titres (H3)</td><td>Geist 700</td><td>17–21 px</td></tr>
+          <tr><td>Corps de texte</td><td>Geist 400–500</td><td>14–17 px</td></tr>
+          <tr><td>Légendes / méta</td><td>Geist 500</td><td>12–13 px</td></tr>
+          <tr><td>Données techniques</td><td>Geist Mono</td><td>11–13 px</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="font-size:13.5px">Interlettrage serré sur les titres (<code>letter-spacing: -0.03em</code>), <code>text-wrap: balance</code> sur les titres et <code>pretty</code> sur les paragraphes.</p>
+
+      <h3>Rayons, ombres &amp; espacement</h3>
+      <div class="grid-2">
+        <div class="card card-pad">
+          <h4 style="margin-top:0">Rayons</h4>
+          <table class="t"><tbody>
+            <tr><td><code>xs</code></td><td>6 px</td></tr>
+            <tr><td><code>sm</code></td><td>8 px — boutons, champs</td></tr>
+            <tr><td><code>md</code></td><td>12 px — cartes internes</td></tr>
+            <tr><td><code>lg</code></td><td>16 px — cartes principales</td></tr>
+            <tr><td><code>xl</code></td><td>22 px — modales, bannières</td></tr>
+            <tr><td><code>pill</code></td><td>999 px — badges, pastilles</td></tr>
+          </tbody></table>
+        </div>
+        <div class="card card-pad">
+          <h4 style="margin-top:0">Ombres (très légères)</h4>
+          <table class="t"><tbody>
+            <tr><td><code>xs</code></td><td>cartes au repos</td></tr>
+            <tr><td><code>sm / md</code></td><td>hover, éléments flottants</td></tr>
+            <tr><td><code>lg / xl</code></td><td>modales, drawer, menus</td></tr>
+            <tr><td><code>primary</code></td><td>boutons primaires (halo indigo)</td></tr>
+          </tbody></table>
+          <p class="muted" style="font-size:13px;margin:12px 0 0">Base d'espacement 4 px. Densité élevée mais respirante, sans padding excessif.</p>
+        </div>
+      </div>
+
+      <h3>Principes d'animation</h3>
+      <ul>
+        <li>Apparition fluide des cartes au scroll (fade + translate léger).</li>
+        <li>Transitions douces sur hover (boutons, cartes, lignes de tableau).</li>
+        <li>Ouverture animée des accordéons (FAQ, questions d'entretien).</li>
+        <li>Glisser-déposer fluide dans le Kanban ; modale/drawer en entrée douce.</li>
+        <li><strong>Jamais d'animation excessive.</strong> Respect de <code>prefers-reduced-motion</code>.</li>
+      </ul>
+
+      <h3>Ton &amp; micro-copie</h3>
+      <p>Français, tutoiement, encourageant et direct. Exemples implémentés :</p>
+      <ul>
+        <li>État vide : « <em>Aucune candidature encore. Lance-toi, c'est le premier pas qui compte.</em> »</li>
+        <li>Après ajout : « <em>Candidature ajoutée. Bonne chance !</em> »</li>
+        <li>Lettre IA : « <em>La lettre est un point de départ. Personnalise-la avant d'envoyer.</em> »</li>
+      </ul>
+    </section>
+
+    <!-- 11 ROADMAP -->
+    <section id="roadmap">
+      <span class="sec-num">11</span>
+      <h2>Roadmap</h2>
+      <p class="lead">Trois jalons : un MVP solide et gratuit, une V2 portée par l'IA, une V3 ouvrant le B2B.</p>
+
+      <div class="road">
+        <div class="col">
+          <div class="h" style="background:var(--gradient-brand)">
+            <div class="ph">Jalon 1</div>
+            <h4>MVP</h4>
+            <div class="when">Le cœur gratuit · socle d'organisation</div>
+          </div>
+          <div class="body">
+            <div class="grp">Inclus</div>
+            <ul class="check-li">
+              <li>Inscription / connexion (email + SSO)</li>
+              <li>Ajout / édition / suppression de candidatures</li>
+              <li>Pipeline Kanban à 9 statuts + glisser-déposer</li>
+              <li>Vue liste : recherche, filtres, tri</li>
+              <li>Fiche détail + timeline des statuts</li>
+              <li>Tableau de bord (4 KPI + graphique)</li>
+              <li>Calendrier des entretiens · gestion des notes</li>
+              <li>États vides &amp; micro-copie</li>
+            </ul>
+            <div class="grp">Objectif</div>
+            <ul><li>Activation : remplacer Excel dès la 1ʳᵉ semaine.</li></ul>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="h" style="background:linear-gradient(135deg,#A855F7,#6366F1)">
+            <div class="ph">Jalon 2</div>
+            <h4>V2 — IA</h4>
+            <div class="when">Premium · maximiser ses chances</div>
+          </div>
+          <div class="body">
+            <div class="grp">Nouveautés</div>
+            <ul class="check-li">
+              <li>Générateur de lettres de motivation IA</li>
+              <li>Préparation aux entretiens (STAR, fiche entreprise, notes)</li>
+              <li>Analyse ATS du CV + suggestions</li>
+              <li>Assistant IA conversationnel</li>
+              <li>Relances automatiques suggérées</li>
+              <li>Suggestions d'amélioration du profil</li>
+            </ul>
+            <div class="grp">Offres</div>
+            <ul><li>Premium 4,99 €/mois · Premium Plus 9,99 €/mois</li></ul>
+            <div class="grp">Objectif</div>
+            <ul><li>Conversion gratuit → payant via la valeur IA.</li></ul>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="h" style="background:linear-gradient(135deg,#0EA5E9,#6366F1)">
+            <div class="ph">Jalon 3</div>
+            <h4>V3 — B2B &amp; coaching</h4>
+            <div class="when">Écoles &amp; recruteurs · passage à l'échelle</div>
+          </div>
+          <div class="body">
+            <div class="grp">Nouveautés</div>
+            <ul class="check-li">
+              <li>Espace écoles : suivi par promotion (49 €/mois)</li>
+              <li>CVthèque pour recruteurs (99 €/mois)</li>
+              <li>Coach IA carrière &amp; simulations d'entretien</li>
+              <li>Analyse détaillée du marché de l'emploi</li>
+              <li>Recommandations d'offres personnalisées</li>
+              <li>Intégrations (LinkedIn, WTTJ, Hellowork, Indeed)</li>
+            </ul>
+            <div class="grp">Objectif</div>
+            <ul><li>Revenus récurrents B2B + effet de réseau.</li></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top:24px"><span class="i">✦</span><div><strong>Note de séquencement.</strong> Le prototype actuel matérialise déjà le MVP <em>et</em> une démonstration des fonctions V2 (IA simulée). La priorité d'industrialisation : backend + base de données (MVP), puis branchement LLM réel (V2), puis espaces B2B (V3).</div></div>
+    </section>
+
+  </div>
+</div>
+
+<button class="btn btn-primary print-btn" onclick="window.print()">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
+  Imprimer / PDF
+</button>
+
+<script>
+  var secs = document.querySelectorAll('.doc-content section');
+  var links = document.querySelectorAll('.doc-toc a');
+  var spy = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id); });
+      }
+    });
+  }, { rootMargin: '-15% 0px -70% 0px' });
+  secs.forEach(function (s) { spy.observe(s); });
+</script>
+</body>
+</html>

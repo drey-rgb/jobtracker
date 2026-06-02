@@ -1,0 +1,181 @@
+/* ============================================================
+   JobTracker — Design tokens (shared across site + app)
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=Geist+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* Brand */
+  --primary: #6366F1;
+  --primary-hover: #4F46E5;
+  --primary-soft: #EEF0FF;
+  --primary-softer: #F5F6FF;
+  --secondary: #818CF8;
+  --accent: #A855F7;
+  --accent-soft: #F6EBFF;
+
+  /* Semantic */
+  --success: #10B981;
+  --success-soft: #E7F8F1;
+  --warning: #F59E0B;
+  --warning-soft: #FEF3E2;
+  --danger: #EF4444;
+  --danger-soft: #FEECEC;
+  --info: #0EA5E9;
+  --info-soft: #E5F6FE;
+
+  /* Neutrals */
+  --bg: #FFFFFF;
+  --surface: #F8FAFC;
+  --surface-2: #F1F5F9;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text: #0F172A;
+  --text-muted: #64748B;
+  --text-faint: #94A3B8;
+
+  /* Type */
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Radius */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-pill: 999px;
+
+  /* Shadows — very light, Linear/Stripe style */
+  --sh-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --sh-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --sh-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --sh-lg: 0 12px 32px rgba(15, 23, 42, 0.08), 0 4px 8px rgba(15, 23, 42, 0.04);
+  --sh-xl: 0 24px 60px rgba(15, 23, 42, 0.12), 0 8px 16px rgba(15, 23, 42, 0.05);
+  --sh-primary: 0 8px 24px rgba(99, 102, 241, 0.28);
+
+  /* Spacing scale */
+  --gradient-brand: linear-gradient(135deg, #6366F1 0%, #A855F7 100%);
+  --gradient-brand-soft: linear-gradient(135deg, #EEF0FF 0%, #F6EBFF 100%);
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--text);
+  background: var(--bg);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+img { display: block; max-width: 100%; }
+
+::selection { background: rgba(99, 102, 241, 0.18); }
+
+/* ---- Logo ---- */
+.jt-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+.jt-logo .mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--gradient-brand);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.32);
+  flex-shrink: 0;
+}
+.jt-logo .mark svg { width: 17px; height: 17px; display: block; }
+.jt-logo b { font-weight: 800; }
+.jt-logo .jt-name { display: inline-block; }
+.jt-logo .accent { color: var(--primary); }
+
+/* ---- Buttons (shared) ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 14.5px;
+  letter-spacing: -0.01em;
+  padding: 11px 18px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease, border-color .18s ease, transform .12s ease;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: var(--sh-primary);
+}
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-ghost {
+  background: #fff;
+  border-color: var(--border);
+  color: var(--text);
+  box-shadow: var(--sh-xs);
+}
+.btn-ghost:hover { border-color: var(--border-strong); background: var(--surface); }
+.btn-subtle { background: var(--surface-2); color: var(--text); }
+.btn-subtle:hover { background: var(--border); }
+.btn-lg { padding: 14px 24px; font-size: 15.5px; border-radius: var(--r-md); }
+.btn-sm { padding: 8px 13px; font-size: 13px; }
+
+/* ---- Badge / pill ---- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  letter-spacing: -0.01em;
+}
+.pill-brand { background: var(--primary-soft); color: var(--primary-hover); }
+.pill-accent { background: var(--accent-soft); color: var(--accent); }
+.pill-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+/* ---- Utilities ---- */
+.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+.eyebrow {
+  font-size: 13px; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--primary);
+}
+.muted { color: var(--text-muted); }
+.mono { font-family: var(--font-mono); }
+
+@media (max-width: 640px) {
+  .container { padding: 0 18px; }
+}
